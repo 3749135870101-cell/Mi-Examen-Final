@@ -1,0 +1,39 @@
+# Docker Compose para la aplicación de productos
+services:
+  mi-frontend:
+    build: .
+    image: mi-fronte:latest
+    ports:
+      - "8502:8501"
+    environment:
+      - BACKEND_URL=http://api-servidor:3000/api
+    networks:
+      - red-examen
+    depends_on:
+      - api-servidor
+
+  api-servidor:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend # <--- Aquí usamos tu nuevo arreglo
+    ports:
+      - "3000:3000"
+    networks:
+      - red-examen
+    # Importante: el backend necesita la DB para no morir
+    depends_on:
+      - products_db
+
+  products_db:
+    image: mysql:8.0
+    environment:
+      - MYSQL_ROOT_PASSWORD=root
+      - MYSQL_DATABASE=products_db
+    ports:
+      - "5000:3306"
+    networks:
+      - red-examen
+
+networks:
+  red-examen:
+    driver: bridge
